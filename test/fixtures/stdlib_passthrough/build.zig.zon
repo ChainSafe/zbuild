@@ -2,7 +2,7 @@
     .name = .stdlib_passthrough,
     .version = "0.1.0",
     .fingerprint = 0xb7f75f47342d3f61,
-    .minimum_zig_version = "0.17.0",
+    .minimum_zig_version = "0.17.1",
     .paths = .{ "build.zig", "build.zig.zon", "src", "bin" },
     .dependencies = .{
         .zbuild = .{ .path = "../../.." },

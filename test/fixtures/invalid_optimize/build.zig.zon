@@ -2,7 +2,7 @@
     .name = .invalid_optimize,
     .version = "0.1.0",
     .fingerprint = 0x92522e2699681d7c,
-    .minimum_zig_version = "0.17.0",
+    .minimum_zig_version = "0.17.1",
     .paths = .{ "build.zig", "build.zig.zon", "src" },
     .dependencies = .{
         .zbuild = .{ .path = "../../.." },

@@ -3000,7 +3000,7 @@ test "validateManifest accepts step references in depends_on" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .executables = .{
             .myapp = .{ .root_module = .{ .root_source_file = "src/main.zig" } },
@@ -3022,7 +3022,7 @@ test "validateManifest accepts manual build.zig string refs" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .modules = .{
             .core = .{
@@ -3130,7 +3130,7 @@ test "validateManifest accepts typed options modules" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .options_modules = .{
             .config = .{
@@ -3161,7 +3161,7 @@ test "validateManifest accepts presets for options modules" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .options_modules = .{
             .config = .{
@@ -3201,7 +3201,7 @@ test "validateManifest accepts minimal manifest" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
     }, .{});
 }
@@ -3211,7 +3211,7 @@ test "validateManifest accepts valid cross-references" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .modules = .{
             .core = .{ .root_source_file = "src/core.zig" },
@@ -3238,7 +3238,7 @@ test "validateManifest accepts unknown top-level fields" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .some_future_zig_field = "should be ignored",
     }, .{});
@@ -3249,7 +3249,7 @@ test "validateManifest accepts short-form runs" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .runs = .{
             .fmt = .{ "zig", "fmt", "src" },
@@ -3262,7 +3262,7 @@ test "validateManifest accepts long-form runs" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .executables = .{
             .myapp = .{ .root_module = .{ .root_source_file = "src/main.zig" } },
@@ -3283,7 +3283,7 @@ test "validateManifest accepts run and executable with same name" {
         .name = .myproject,
         .version = "0.1.0",
         .fingerprint = 0x1234,
-        .minimum_zig_version = "0.17.0",
+        .minimum_zig_version = "0.17.1",
         .paths = .{"."},
         .executables = .{
             .deploy = .{ .root_module = .{ .root_source_file = "src/main.zig" } },

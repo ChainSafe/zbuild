@@ -2,7 +2,7 @@
     .name = .dependency_bad_import,
     .version = "0.1.0",
     .fingerprint = 0x74cdf3df0f50705d,
-    .minimum_zig_version = "0.17.0",
+    .minimum_zig_version = "0.17.1",
     .paths = .{ "build.zig", "build.zig.zon", "src", "dep" },
     .dependencies = .{
         .zbuild = .{ .path = "../../.." },
