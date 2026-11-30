@@ -220,7 +220,7 @@ test "buildHelpText minimal" {
         .name = .myproject,
         .version = "0.1.0",
     });
-    try std.testing.expect(std.mem.indexOf(u8, text, "myproject v0.1.0") != null);
+    try std.testing.expect(std.mem.find(u8, text, "myproject v0.1.0") != null);
 }
 
 test "buildHelpText full manifest" {
@@ -256,26 +256,26 @@ test "buildHelpText full manifest" {
             .zlib = .{},
         },
     });
-    try std.testing.expect(std.mem.indexOf(u8, text, "myproject v1.0.0 — A test project") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "Modules:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "core") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "src/core.zig") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "Executables:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "module: core") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "Tests:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "Runs:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "zig fmt src") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "./deploy.sh --prod") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "Options:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "-D<module>.<option>=<value>") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "config.verbose") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "config.log_level") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "bool") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "values: debug, info, warn") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "default: false") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "Verbose output") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "Dependencies:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, text, "zlib") != null);
+    try std.testing.expect(std.mem.find(u8, text, "myproject v1.0.0 — A test project") != null);
+    try std.testing.expect(std.mem.find(u8, text, "Modules:") != null);
+    try std.testing.expect(std.mem.find(u8, text, "core") != null);
+    try std.testing.expect(std.mem.find(u8, text, "src/core.zig") != null);
+    try std.testing.expect(std.mem.find(u8, text, "Executables:") != null);
+    try std.testing.expect(std.mem.find(u8, text, "module: core") != null);
+    try std.testing.expect(std.mem.find(u8, text, "Tests:") != null);
+    try std.testing.expect(std.mem.find(u8, text, "Runs:") != null);
+    try std.testing.expect(std.mem.find(u8, text, "zig fmt src") != null);
+    try std.testing.expect(std.mem.find(u8, text, "./deploy.sh --prod") != null);
+    try std.testing.expect(std.mem.find(u8, text, "Options:") != null);
+    try std.testing.expect(std.mem.find(u8, text, "-D<module>.<option>=<value>") != null);
+    try std.testing.expect(std.mem.find(u8, text, "config.verbose") != null);
+    try std.testing.expect(std.mem.find(u8, text, "config.log_level") != null);
+    try std.testing.expect(std.mem.find(u8, text, "bool") != null);
+    try std.testing.expect(std.mem.find(u8, text, "values: debug, info, warn") != null);
+    try std.testing.expect(std.mem.find(u8, text, "default: false") != null);
+    try std.testing.expect(std.mem.find(u8, text, "Verbose output") != null);
+    try std.testing.expect(std.mem.find(u8, text, "Dependencies:") != null);
+    try std.testing.expect(std.mem.find(u8, text, "zlib") != null);
 }
 
 test "comptimePad" {

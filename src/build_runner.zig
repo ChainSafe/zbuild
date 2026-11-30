@@ -799,7 +799,7 @@ fn validateLazyPathSyntax(comptime manifest: anytype, comptime path: []const u8,
         @compileError(section ++ " '" ++ name ++ "': " ++ field_name ++ " path '" ++ path ++ "' is missing the dependency export name");
     }
 
-    if (separator_count == 2 and comptime std.mem.indexOfScalar(u8, rest, ':') == 0) {
+    if (separator_count == 2 and comptime std.mem.findScalar(u8, rest, ':') == 0) {
         @compileError(section ++ " '" ++ name ++ "': " ++ field_name ++ " path '" ++ path ++ "' is missing the WriteFiles name");
     }
 
@@ -1591,7 +1591,7 @@ const BuildRunner = struct {
             self.invalidateManifest("named module '{s}' collides with an existing module registered before configureBuild", .{name});
             return error.NameCollision;
         }
-        try self.b.modules.put(self.b.graph.arena, self.b.dupe(name), module);
+        try self.b.modules.put(self.b.graph.arena, self.b.graph.dupeString(name), module);
     }
 
     fn createTopLevelStep(self: *BuildRunner, name: []const u8, description: []const u8) Error!*std.Build.Step {
@@ -1807,7 +1807,7 @@ const BuildRunner = struct {
             .optimize = if (@hasField(Mod, "optimize")) mod.optimize else self.optimize,
         };
         copyModulePassthroughFields(Mod, mod, &opts);
-        // Zig 0.17.0 emits the invalid flag -fno-no-builtin for false.
+        // The build system emits the invalid flag -fno-no-builtin for false.
         // Leaving it unspecified preserves the compiler default: builtins enabled.
         if (opts.no_builtin == false) opts.no_builtin = null;
         const m = self.b.createModule(opts);
