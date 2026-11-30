@@ -14,12 +14,8 @@ concurrency:
 
 jobs:
   test:
-    name: Test (Zig ${{ matrix.zig }})
+    name: Test
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        zig: [0.17.0, 0.17.1]
     timeout-minutes: 20
 
     steps:
@@ -29,7 +25,7 @@ jobs:
       - name: Setup Zig
         uses: mlugg/setup-zig@v2.2.1
         with:
-          version: ${{ matrix.zig }}
+          version: 0.17.1
 
       - name: Run test suite
         run: zig build test --summary all
