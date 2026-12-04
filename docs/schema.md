@@ -324,7 +324,8 @@ switch (config.log_level) {
 | Field | Type | Description |
 |-------|------|-------------|
 | `type` | enum literal or string | Required. See supported types below |
-| `default` | varies | Default value (type must match) |
+| `default` | varies | Default value (type must match). Not allowed for `.string_map` |
+| `entries` | struct of strings | Required for `.string_map`, and only allowed there. Declares the keys and their starting values |
 | `values` | tuple | Required for `.@"enum"` and `.enum_list`; must be non-empty |
 | `type_name` | string | Optional for enum kinds. Defaults to PascalCase of the option name |
 | `description` | string | Shown in `zig build --help` |
@@ -342,6 +343,7 @@ If an option has a `default`, the generated field type is `T`. Without a `defaul
 | `.list` | `[]const []const u8` / `?[]const []const u8` | tuple of strings |
 | `.@"enum"` | `<TypeName>` / `?<TypeName>` | enum literal or string |
 | `.enum_list` | `[]const <TypeName>` / `?[]const <TypeName>` | tuple of enum literals or strings |
+| `.string_map` | namespace of `[]const u8` constants | none; uses `entries` |
 | `.i8` .. `.u64`, `.isize`, `.usize` | corresponding int / optional int | int literal |
 | `.c_int`, `.c_uint`, etc. | corresponding C int / optional C int | int literal |
 | `.f16` .. `.f128`, `.c_longdouble` | corresponding float / optional float | float literal |
@@ -357,6 +359,36 @@ pub const LogLevel = enum {
 
 pub const log_level: LogLevel = .info;
 ```
+
+### `.string_map`
+
+`.string_map` groups several string options under one name. The `entries` struct declares the keys and their starting values, so it is required and replaces `default`. Each key becomes its own `-D<module>.<option>.<key>=<value>` flag, and all keys share the option's `description`.
+
+```zig
+.options_modules = .{
+    .fixtures = .{
+        .sha256 = .{
+            .type = .string_map,
+            .entries = .{
+                .general = "c4f395f7...",
+                .minimal = "d27cebe9...",
+            },
+            .description = "SHA-256 of each pinned archive.",
+        },
+    },
+},
+```
+
+The imported module exposes the keys as a namespace:
+
+```zig
+pub const sha256 = struct {
+    pub const general: []const u8 = "c4f395f7...";
+    pub const minimal: []const u8 = "d27cebe9...";
+};
+```
+
+A preset overrides any subset of the keys with a struct of strings: `.sha256 = .{ .minimal = "..." }`.
 
 ## `presets`
 
