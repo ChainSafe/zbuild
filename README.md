@@ -185,4 +185,4 @@ When upgrading an existing manifest, rename optimization modes to `.debug`,
 
 ## License
 
-[Apache-2.0](LICENSE)
+MIT
