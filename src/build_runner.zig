@@ -936,6 +936,19 @@ fn validatePresetOptionOverride(
         inline for (comptime toComptimeStringSlice(value)) |entry| {
             validatePresetEnumChoice(preset_name, module_name, option_name, entry, enumOptionValues(opt));
         }
+    } else if (comptime std.mem.eql(u8, type_str, "string_map")) {
+        const override_path = "presets '" ++ preset_name ++ "." ++ module_name ++ "." ++ option_name ++ "'";
+        const value_info = @typeInfo(@TypeOf(value));
+        if (value_info != .@"struct" or value_info.@"struct".is_tuple or value_info.@"struct".field_names.len == 0) {
+            @compileError(override_path ++ ": string_map override must be a non-empty struct of strings");
+        }
+        inline for (value_info.@"struct".field_names) |key_name| {
+            if (!@hasField(@TypeOf(opt.entries), key_name)) {
+                @compileError(override_path ++ ": unknown key '" ++ key_name ++ "'");
+            }
+            const value_check: []const u8 = @field(value, key_name);
+            _ = value_check;
+        }
     } else if (comptime isIntType(type_str)) {
         validateNumericValue(optionValueType(type_str), value, "preset override");
     } else if (comptime isFloatType(type_str)) {
@@ -998,6 +1011,7 @@ fn validateOption(comptime module_name: []const u8, comptime option_name: []cons
     inline for (@typeInfo(Opt).@"struct".field_names) |field_name| {
         if (!std.mem.eql(u8, field_name, "type") and
             !std.mem.eql(u8, field_name, "default") and
+            !std.mem.eql(u8, field_name, "entries") and
             !std.mem.eql(u8, field_name, "description") and
             !std.mem.eql(u8, field_name, "values") and
             !std.mem.eql(u8, field_name, "type_name"))
@@ -1041,6 +1055,27 @@ fn validateOption(comptime module_name: []const u8, comptime option_name: []cons
         }
     }
 
+    if (comptime std.mem.eql(u8, type_str, "string_map")) {
+        if (@hasField(Opt, "default")) {
+            @compileError("options_modules '" ++ module_name ++ "." ++ option_name ++ "': string_map options take 'entries', not 'default'");
+        }
+        if (!@hasField(Opt, "entries")) {
+            @compileError("options_modules '" ++ module_name ++ "." ++ option_name ++ "': string_map options require an 'entries' field");
+        }
+        const entries_info = @typeInfo(@TypeOf(opt.entries));
+        if (entries_info != .@"struct" or entries_info.@"struct".is_tuple or entries_info.@"struct".field_names.len == 0) {
+            @compileError("options_modules '" ++ module_name ++ "." ++ option_name ++ "': string_map entries must be a non-empty struct of strings");
+        }
+        inline for (entries_info.@"struct".field_names) |key_name| {
+            const entry_check: []const u8 = @field(opt.entries, key_name);
+            _ = entry_check;
+        }
+        return;
+    }
+
+    if (@hasField(Opt, "entries")) {
+        @compileError("options_modules '" ++ module_name ++ "." ++ option_name ++ "': only string_map options may declare 'entries'");
+    }
     if (@hasField(Opt, "default")) {
         validateOptionDefault(module_name, option_name, opt);
     }
@@ -2303,6 +2338,21 @@ const BuildRunner = struct {
             return;
         }
 
+        if (comptime std.mem.eql(u8, type_str, "string_map")) {
+            try out.print(gpa, "pub const {f} = struct {{\n", .{std.zig.fmtId(option_name)});
+            inline for (@typeInfo(@TypeOf(opt.entries)).@"struct".field_names) |key_name| {
+                const key_default: []const u8 = @field(opt.entries, key_name);
+                const value = self.b.option([]const u8, cli_name ++ "." ++ key_name, desc);
+                const preset_value = self.resolvePresetStringMapOverride(manifest, module_name, option_name, key_name);
+                try out.print(gpa, "    pub const {f}: []const u8 = \"{f}\";\n", .{
+                    std.zig.fmtId(key_name),
+                    std.zig.fmtString(value orelse preset_value orelse key_default),
+                });
+            }
+            try out.appendSlice(gpa, "};\n");
+            return;
+        }
+
         if (comptime isIntType(type_str) or isFloatType(type_str)) {
             const T = comptime optionValueType(type_str);
             const value = self.b.option(T, cli_name, desc);
@@ -2350,6 +2400,35 @@ const BuildRunner = struct {
                 if (!@hasField(@TypeOf(module_overrides), option_name)) return null;
 
                 return coercePresetOptionOverride(opt, @field(module_overrides, option_name));
+            }
+        }
+
+        return null;
+    }
+
+    fn resolvePresetStringMapOverride(
+        self: *BuildRunner,
+        comptime manifest: anytype,
+        comptime module_name: []const u8,
+        comptime option_name: []const u8,
+        comptime key: []const u8,
+    ) ?[]const u8 {
+        const preset_name = self.active_preset orelse return null;
+        if (!@hasField(@TypeOf(manifest), "presets")) return null;
+
+        inline for (@typeInfo(@TypeOf(manifest.presets)).@"struct".field_names) |preset_field_name| {
+            if (std.mem.eql(u8, preset_name, preset_field_name)) {
+                const preset = @field(manifest.presets, preset_field_name);
+                if (!@hasField(@TypeOf(preset), module_name)) return null;
+
+                const module_overrides = @field(preset, module_name);
+                if (!@hasField(@TypeOf(module_overrides), option_name)) return null;
+
+                const key_overrides = @field(module_overrides, option_name);
+                if (!@hasField(@TypeOf(key_overrides), key)) return null;
+
+                const value: []const u8 = @field(key_overrides, key);
+                return value;
             }
         }
 
@@ -2691,6 +2770,7 @@ fn isSupportedOptionType(comptime t: []const u8) bool {
         std.mem.eql(u8, t, "list") or
         std.mem.eql(u8, t, "enum") or
         std.mem.eql(u8, t, "enum_list") or
+        std.mem.eql(u8, t, "string_map") or
         isIntType(t) or
         isFloatType(t);
 }
@@ -3190,6 +3270,35 @@ test "validateManifest accepts presets for options modules" {
                 .config = .{
                     .log_level = .warn,
                     .output_dir = "dist",
+                },
+            },
+        },
+    }, .{});
+}
+
+test "validateManifest accepts string_map options and preset overrides" {
+    comptime validateManifest(.{
+        .name = .myproject,
+        .version = "0.1.0",
+        .fingerprint = 0x1234,
+        .minimum_zig_version = "0.16.0",
+        .paths = .{"."},
+        .options_modules = .{
+            .fixtures = .{
+                .sha256 = .{
+                    .type = .string_map,
+                    .entries = .{
+                        .general = "aa",
+                        .minimal = "bb",
+                    },
+                    .description = "SHA-256 of each pinned archive.",
+                },
+            },
+        },
+        .presets = .{
+            .next = .{
+                .fixtures = .{
+                    .sha256 = .{ .minimal = "cc" },
                 },
             },
         },

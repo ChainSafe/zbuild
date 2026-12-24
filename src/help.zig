@@ -135,6 +135,16 @@ pub fn buildHelpText(comptime manifest: anytype) []const u8 {
                 const options = @field(manifest.options_modules, mod_field_name);
                 inline for (@typeInfo(@TypeOf(options)).@"struct".field_names) |opt_field_name| {
                     const opt = @field(options, opt_field_name);
+                    if (std.mem.eql(u8, toComptimeString(opt.type), "string_map")) {
+                        inline for (@typeInfo(@TypeOf(opt.entries)).@"struct".field_names) |key_name| {
+                            text = text ++ "  " ++ comptimePad(mod_field_name ++ "." ++ opt_field_name ++ "." ++ key_name, 22);
+                            text = text ++ "string (default: " ++ @field(opt.entries, key_name) ++ ")";
+                            if (@hasField(@TypeOf(opt), "description"))
+                                text = text ++ " — " ++ opt.description;
+                            text = text ++ "\n";
+                        }
+                        continue;
+                    }
                     text = text ++ "  " ++ comptimePad(mod_field_name ++ "." ++ opt_field_name, 22);
                     text = text ++ toComptimeString(opt.type);
                     if (@hasField(@TypeOf(opt), "default"))
@@ -250,6 +260,11 @@ test "buildHelpText full manifest" {
                     .default = .info,
                     .description = "Log level",
                 },
+                .sha256 = .{
+                    .type = .string_map,
+                    .entries = .{ .general = "aa", .minimal = "bb" },
+                    .description = "Archive hash",
+                },
             },
         },
         .dependencies = .{
@@ -274,6 +289,8 @@ test "buildHelpText full manifest" {
     try std.testing.expect(std.mem.find(u8, text, "values: debug, info, warn") != null);
     try std.testing.expect(std.mem.find(u8, text, "default: false") != null);
     try std.testing.expect(std.mem.find(u8, text, "Verbose output") != null);
+    try std.testing.expect(std.mem.find(u8, text, "config.sha256.general string (default: aa) — Archive hash") != null);
+    try std.testing.expect(std.mem.find(u8, text, "config.sha256.minimal string (default: bb) — Archive hash") != null);
     try std.testing.expect(std.mem.find(u8, text, "Dependencies:") != null);
     try std.testing.expect(std.mem.find(u8, text, "zlib") != null);
 }

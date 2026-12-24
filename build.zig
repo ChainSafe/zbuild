@@ -149,6 +149,24 @@ pub fn build(b: *std.Build) void {
         .stderr_match = "invalid value for -Dpreset: 'missing'",
     });
     addFixtureCommand(b, tls_test_fixtures, .{
+        .name = "string-map-default",
+        .cwd = "test/fixtures/string_map",
+        .build_args = &.{"run:demo"},
+        .stderr_match = "general=aa minimal=bb",
+    });
+    addFixtureCommand(b, tls_test_fixtures, .{
+        .name = "string-map-preset",
+        .cwd = "test/fixtures/string_map",
+        .build_args = &.{ "run:demo", "-Dpreset=next" },
+        .stderr_match = "general=aa minimal=cc",
+    });
+    addFixtureCommand(b, tls_test_fixtures, .{
+        .name = "string-map-cli-override",
+        .cwd = "test/fixtures/string_map",
+        .build_args = &.{ "run:demo", "-Dpreset=next", "-Dfixtures.sha256.minimal=dd" },
+        .stderr_match = "general=aa minimal=dd",
+    });
+    addFixtureCommand(b, tls_test_fixtures, .{
         .name = "manual-module-collision",
         .cwd = "test/fixtures/manual_module_collision",
         .expect_exit = 1,

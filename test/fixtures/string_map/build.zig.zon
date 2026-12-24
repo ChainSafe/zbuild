@@ -1,0 +1,37 @@
+.{
+    .name = .string_map_fixture,
+    .version = "0.1.0",
+    .fingerprint = 0x4a361a1e36812ac,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+    .dependencies = .{
+        .zbuild = .{ .path = "../../.." },
+    },
+    .options_modules = .{
+        .fixtures = .{
+            .sha256 = .{
+                .type = .string_map,
+                .entries = .{
+                    .general = "aa",
+                    .minimal = "bb",
+                },
+                .description = "SHA-256 of each pinned archive.",
+            },
+        },
+    },
+    .presets = .{
+        .next = .{
+            .fixtures = .{
+                .sha256 = .{ .minimal = "cc" },
+            },
+        },
+    },
+    .executables = .{
+        .demo = .{
+            .root_module = .{
+                .root_source_file = "src/main.zig",
+                .imports = .{.fixtures},
+            },
+        },
+    },
+}
